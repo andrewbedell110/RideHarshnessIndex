@@ -1,0 +1,33 @@
+<button id="start_sensors">Enable Sensors</button>
+<p id="display">Tilt data will appear here...</p>
+
+<script>
+document.getElementById('start_sensors').onclick = function() {
+    // 1. Check if we need to ask for permission (iOS 13+ requirement)
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+            .then(permissionState => {
+                if (permissionState === 'granted') {
+                    // 2. Start listening to orientation (Tilt)
+                    window.addEventListener('deviceorientation', (event) => {
+                        const pitch = event.beta;  // Front-to-back tilt
+                        const roll = event.gamma;  // Left-to-right tilt
+                        
+                        document.getElementById('display').innerHTML = 
+                            `Pitch: ${pitch.toFixed(2)}° <br> Roll: ${roll.toFixed(2)}°`;
+                    });
+
+                    // 3. Start listening to motion (Harshness/Acceleration)
+                    window.addEventListener('devicemotion', (event) => {
+                        const accel = event.acceleration; // Force without gravity
+                        console.log("X-force: " + accel.x);
+                    });
+                }
+            })
+            .catch(console.error);
+    } else {
+        // Handle non-iOS devices or older versions
+        alert("Manual permission not required or supported.");
+    }
+};
+</script>
